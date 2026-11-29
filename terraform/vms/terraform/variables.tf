@@ -10,7 +10,7 @@
 #   type        = string
 #   description = "OAuth-token; https://cloud.yandex.ru/docs/iam/concepts/authorization/oauth-token"
 # }
-/*
+
 variable "cloud_id" {
   type        = string
   description = "https://cloud.yandex.ru/docs/resource-manager/operations/cloud/get-id"
@@ -21,28 +21,28 @@ variable "folder_id" {
   description = "https://cloud.yandex.ru/docs/resource-manager/operations/folder/get-id"
 }
 
-variable "default_zone" {
+variable "subnet_zone" {
   type        = string
   default     = "ru-central1-a"
   description = "https://cloud.yandex.ru/docs/overview/concepts/geo-scope"
 }
-variable "default_cidr" {
+variable "cidr_block" {
   type        = list(string)
   default     = ["10.1.15.0/24"]
   description = "https://cloud.yandex.ru/docs/vpc/operations/subnet-create"
 }
-
+/*s
 variable "vpc_name" {
   type        = string
   default     = "work-net"
   description = "VPC network name"
 }
-variable "work-net" {
+variable "work_net" {
   type = string
   description = "Network id for VM"
 }
 */
-variable "work-subn" {
+variable "work_subn" {
   type = string
   description = "Subnet id for VM"
 }
