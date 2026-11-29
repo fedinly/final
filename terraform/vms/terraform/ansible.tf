@@ -1,12 +1,11 @@
-variable "web_provision" {
+variable "work_provision" {
   type        = bool
   default     = true
   description = "ansible provision switch variable"
 }
 
-
-resource "null_resource" "web_hosts_provision" {
-  count = var.web_provision == true ? 1 : 0
+resource "null_resource" "work_hosts_provision" {
+  count = var.work_provision == true ? 1 : 0
   #Ждем создания инстанса
   depends_on = [yandex_compute_instance.work]
 
