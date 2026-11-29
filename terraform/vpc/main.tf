@@ -7,7 +7,7 @@ resource "yandex_vpc_subnet" "diplom_k8s_subnet" {
     for k, v in local.subnet_array : "${v.name}" => v
   }
   network_id  = yandex_vpc_network.diplom_net.id
-  cidr_blocks = each.value.cidr
+  v4_cidr_blocks = each.value.cidr
   zone        = each.value.zone
   name        = each.value.name
 }
