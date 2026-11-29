@@ -84,3 +84,7 @@ variable "platform" {
   type = string
   default = "standard-v2"
 }
+variable "preemptible" {
+  type = bool
+  default = true
+}
