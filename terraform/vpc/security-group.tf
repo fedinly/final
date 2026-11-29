@@ -16,7 +16,7 @@
   ingress {
     protocol       = "ANY"
     description    = "Allow traffic pod-pod & service-service"
-    cidr_blocks = flatten([for v in concat(var.subnets["k8s_masters"], var.subnets["k8s_workers"]) : v.cidr])
+    v4_cidr_blocks = flatten([for v in concat(var.subnets["k8s_masters"], var.subnets["k8s_workers"]) : v.cidr])
     from_port      = 0
     to_port        = 65535
   }
@@ -39,7 +39,7 @@ resource "yandex_vpc_security_group" "sg_k8s_master" {
   ingress {
     protocol       = "TCP"
     description    = "access to api k8s"
-    cidr_blocks = var.allowed_ips_for_master
+    v4_cidr_blocks = var.allowed_ips_for_master
     port           = 443
   }
   ingress {
