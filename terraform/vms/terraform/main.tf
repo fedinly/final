@@ -180,7 +180,7 @@ resource "yandex_compute_instance" "work" {
   scheduling_policy { preemptible = var.preemptible }
 
   network_interface {
-    subnet_id = var.work_subn.id
+    subnet_id = var.work_subn.subnet_id
     nat       = length(yandex_compute_instance.bastion) > 0 ? false : true
     ip_address = var.work_subn.cidr_block
     security_group_ids = var.security_group_ids
