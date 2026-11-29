@@ -16,7 +16,7 @@
   ingress {
     protocol       = "ANY"
     description    = "Allow traffic pod-pod & service-service"
-    v4_cidr_blocks = flatten([for v in concat(var.subnets["k8s_masters"], var.subnets["k8s_workers"]) : v.cidr])
+    cidr_blocks = flatten([for v in concat(var.subnets["k8s_masters"], var.subnets["k8s_workers"]) : v.cidr])
     from_port      = 0
     to_port        = 65535
   }
