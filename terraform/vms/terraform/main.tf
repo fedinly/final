@@ -8,7 +8,7 @@ resource "yandex_vpc_network" "work-net" {
 }
 
 #создаем подсеть
-resource "yandex_vpc_subnet" "work-subn" {
+resource "yandex_vpc_subnet" "work_subn" {
   name           = "work-a"
   zone           = "ru-central1-a"
   network_id     = yandex_vpc_network.work-net.id
