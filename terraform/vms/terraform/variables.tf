@@ -53,7 +53,7 @@ variable "work_subn" {
       id   = string,
       zone = string,
       cidr = list(string)
-    }))
+    })))
 }
 variable "resources" {
   type = object({
