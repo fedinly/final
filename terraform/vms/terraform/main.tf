@@ -93,7 +93,7 @@ resource "yandex_compute_instance" "bastion" {
   scheduling_policy { preemptible = true }
 
   network_interface {
-    subnet_id = yandex_vpc_subnet.work-subn.id
+    subnet_id = yandex_vpc_subnet.work_subn.id
     nat       = true
   }
   allow_stopping_for_update = true
