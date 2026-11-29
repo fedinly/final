@@ -47,13 +47,13 @@ variable "work_net" {
 }
 */
 variable "work_subn" {
+  description = "Subnet parameters for VM"
   type = map(list(object(
     {
       id   = string,
       zone = string,
       cidr = list(string)
     }))
-  description = "Subnet parameters for VM"
 }
 variable "resources" {
   type = object({
