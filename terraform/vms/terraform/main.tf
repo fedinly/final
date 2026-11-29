@@ -180,10 +180,10 @@ resource "yandex_compute_instance" "work" {
     ssh-keys = "ubuntu:${local.user-data}"
   }
 
-  scheduling_policy { preemptible = true }
+  scheduling_policy { preemptible = var.preemptible }
 
   network_interface {
-    subnet_id = var.work-subn.id
+    subnet_id = var.work_subn.id
     nat       = length(yandex_compute_instance.bastion) > 0 ? false : true
   }
   allow_stopping_for_update = true
