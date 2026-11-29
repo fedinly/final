@@ -73,16 +73,16 @@ resource "yandex_compute_instance" "bastion" {
   platform_id = "standard-v2"
 
   resources {
-    cores         = 2
-    memory        = 2
-    core_fraction = 20
+    cores = var.resources.cores
+    memory = var.resources.memory
+    core_fraction = var.resources.core_fraction
   }
 
   boot_disk {
     initialize_params {
       image_id = data.yandex_compute_image.ubuntu.image_id
-      type     = "network-hdd"
-      size     = 20
+      type     = var.disk_type
+      size     = var.disk_size
     }
   }
 
