@@ -10,7 +10,7 @@
 #   type        = string
 #   description = "OAuth-token; https://cloud.yandex.ru/docs/iam/concepts/authorization/oauth-token"
 # }
-
+/*
 variable "cloud_id" {
   type        = string
   description = "https://cloud.yandex.ru/docs/resource-manager/operations/cloud/get-id"
@@ -31,6 +31,7 @@ variable "default_cidr" {
   default     = ["10.1.15.0/24"]
   description = "https://cloud.yandex.ru/docs/vpc/operations/subnet-create"
 }
+
 variable "vpc_name" {
   type        = string
   default     = "work-net"
@@ -40,6 +41,7 @@ variable "work-net" {
   type = string
   description = "Network id for VM"
 }
+*/
 variable "work-subn" {
   type = string
   description = "Subnet id for VM"
