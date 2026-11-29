@@ -93,7 +93,7 @@ resource "yandex_compute_instance" "bastion" {
   scheduling_policy { preemptible = true }
 
   network_interface {
-    subnet_id = yandex_vpc_subnet.work_subn.id
+    subnet_id = var.work_subn.id
     nat       = true
   }
   allow_stopping_for_update = true
@@ -115,9 +115,6 @@ resource "yandex_compute_instance" "work" {
     on_failure = continue #Продолжить выполнение terraform pipeline в случае ошибок
 
   }
-
-  #Костыль!!! Даем ВМ 60 сек на первый запуск. Лучше выполнить это через wait_for port 22 на стороне ansible
-  # # В случае использования cloud-init может потребоваться еще больше времени
   # provisioner "local-exec" {
   #   command = "sleep 60"
   # }
@@ -185,6 +182,8 @@ resource "yandex_compute_instance" "work" {
   network_interface {
     subnet_id = var.work_subn.id
     nat       = length(yandex_compute_instance.bastion) > 0 ? false : true
+    ip_address = var.work_subn.cidr_block
+    security_group_ids = var.security_group_ids
   }
   allow_stopping_for_update = true
 }
