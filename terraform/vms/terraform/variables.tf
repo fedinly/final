@@ -31,7 +31,11 @@ variable "cidr_block" {
   default     = ["10.1.15.0/24"]
   description = "https://cloud.yandex.ru/docs/vpc/operations/subnet-create"
 }
-/*s
+variable "security_group_ids" {
+  type = list(string)
+  description = "Security groups for VM"
+}
+/*
 variable "vpc_name" {
   type        = string
   default     = "work-net"
