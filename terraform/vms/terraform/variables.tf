@@ -28,7 +28,6 @@ variable "subnet_zone" {
 }
 variable "cidr_block" {
   type        = list(string)
-  default     = ["10.1.15.0/24"]
   description = "https://cloud.yandex.ru/docs/vpc/operations/subnet-create"
 }
 variable "security_group_ids" {
@@ -46,14 +45,9 @@ variable "work_net" {
   description = "Network id for VM"
 }
 */
-variable "work_subn" {
+variable "work_subn_id" {
   description = "Subnet parameters for VM"
-  type = map(list(object(
-    {
-      id   = string,
-      zone = string,
-      cidr = list(string)
-    })))
+  type = string
 }
 variable "resources" {
   type = object({
@@ -75,16 +69,6 @@ variable "disk_type" {
   type = string
   default = "network-hdd"
 }
-/*variable "env" {
-  type    = string
-  default = "develop" 
-}
-
-variable "external_acess_bastion" {
-  type    = bool
-  default = true
-}
-*/
 variable "platform" {
   type = string
   default = "standard-v2"
