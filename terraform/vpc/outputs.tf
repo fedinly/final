@@ -28,6 +28,7 @@ output "subnet_pub_details" {
       name = s.name
       id   = s.id
       zone = s.zone
+      cidr_block = s.cidr
     }
   ]
   description = "Subnet parameters"
