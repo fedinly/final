@@ -1,0 +1,61 @@
+variable "work_provision" {
+  type        = bool
+  default     = true
+  description = "ansible provision switch variable"
+}
+
+resource "null_resource" "work_hosts_provision" {
+  count = var.work_provision == true ? 1 : 0
+  #Ждем создания инстанса
+  depends_on = [yandex_compute_instance.work]
+
+  # #Костыль!!! Даем ВМ 60 сек на первый запуск. Лучше выполнить это через wait_for port 22 на стороне ansible
+  # # # В случае использования cloud-init может потребоваться еще больше времени
+  # # provisioner "local-exec" {
+  # #   command = "sleep 60"
+  # # }
+  # provisioner "remote-exec" {
+  #   inline = [
+  #     "sudo apt-get update",
+  #     "sudo apt-get install -y python3.12"
+  #   ]
+
+  #   connection {
+  #     type        = "ssh"
+  #     user        = "ubuntu"
+  #     private_key = file("~/.ssh/id_ed25519")
+  #     host        = 
+  #     timeout     = "120s"
+  #   }
+  # }
+  /*
+  # # Запуск ansible-playbook
+  provisioner "local-exec" {
+    # without secrets
+    command = "ANSIBLE_HOST_KEY_CHECKING=False ansible-playbook -i ${abspath(path.module)}/../ansible/inventory/for.ini ${abspath(path.module)}/../ansible/site.yml"
+    # --extra-vars 'yc_config_user=ubuntu' 'yc_folder_id=var.folder_id' 'yc_cloud_id=var.cloud_id' 'yc_cluster_id=var.cluster_id'"
+
+    #secrets pass
+    #> nonsensitive(jsonencode( {for k,v in random_password.each: k=>v.result}))
+    /*
+      "{\"netology-develop-platform-web-0\":\"u(qzeC#nKjp*wTOY\",\"netology-develop-platform-web-1\":\"=pA12\\u0026C2eCl[Oe$9\"}"
+    
+    # command = "ANSIBLE_HOST_KEY_CHECKING=False ansible-playbook -i ${abspath(path.module)}/for.ini ${abspath(path.module)}/test.yml --extra-vars '{\"secrets\": ${jsonencode({ for k, v in random_password.each : k => v.result })} }'"
+
+    # for complex cases instead  --extra-vars "key=value", use --extra-vars "@some_file.json"
+
+    on_failure  = continue #Продолжить выполнение terraform pipeline в случае ошибок
+    environment = { ANSIBLE_HOST_KEY_CHECKING = "False" }
+    #срабатывание триггера при изменении переменных
+  }
+  triggers = {
+    #always_run      = "${timestamp()}" #всегда т.к. дата и время постоянно изменяются
+    #  always_run_uuid = "${uuid()}"
+    playbook_src_hash = file("${abspath(path.module)}/../ansible/site.yml") # при изменении содержимого playbook файла
+    # ssh_public_key = var.public_key # при изменении переменной with ssh
+    # template_rendered = "${local_file.hosts_templatefile.content}" #при изменении inventory-template
+    # password_change = jsonencode( {for k,v in random_password.each: k=>v.result})
+
+  }
+  */  
+}

@@ -1,0 +1,190 @@
+---
+- name: Preparing VM
+  gather_facts: true
+  hosts: all
+  remote_user: ubuntu
+  become: true
+  vars_files:
+    - ./group_vars/main.yml
+  pre_tasks:
+    - name: Validating the ssh port is open and avaliable
+      wait_for:
+        host: "{{ (ansible_ssh_host|default(ansible_host))|default(inventory_hostname) }}"
+        port: 22
+        delay: 5
+        timeout: 300
+        state: started
+        search_regex: OpenSSH
+
+  tasks:
+    # - name: Wait until connection is ready
+    #   ansible.builtin.wait_for_connection:
+    #     timeout: 60
+    - name: Check mandatory variables imported from Terraform
+      assert:
+        that:
+          - yc_config_user is defined
+          - yc_cloud_id is defined
+          - yc_folder_id is defined
+          - yc_compute_default_zone is defined
+          - yc_cluster_id is defined
+        fail_msg: "yc_* variable defined in ./group_vars/main.yml is missing."
+    - name: Install dependencies
+      apt:
+        name: "{{item}}"
+        state: present
+        update_cache: yes
+      loop:
+        - apt-transport-https
+        - ca-certificates
+        - curl
+        - gnupg-agent
+        - software-properties-common
+        - git
+
+    - name: yc CLI | Download and extract yc
+      ansible.builtin.unarchive:
+        src: https://storage.yandexcloud.net/yandexcloud-yc/release/yc_linux_amd64.tar.gz
+        dest: /opt/
+        remote_src: true
+    - name: YC VLI | Set permissions
+      ansible.builtin.file:
+        path: /opt/yc
+        owner: "{{ yc_config_user }}"
+        group: "{{ yc_config_user }}"
+        mode: "0755"
+    - name: YC CLI | Create config dir
+      become: yes
+      become_user: "{{ yc_config_user }}"
+      file:
+        path: "/home/{{ yc_config_user }}/.config/yandex-cloud/"
+        state: directory
+        owner: "{{ yc_config_user }}"
+        group: "{{ yc_config_user }}"
+        mode: 0755
+        recurse: yes
+    - name: YC CLI | Copy key
+      ansible.builtin.copy:
+        src: ~/sa.key
+        dest: "/home/{{ yc_config_user }}/.config/yandex-cloud/"
+        owner: "{{ yc_config_user }}"
+        group: "{{ yc_config_user }}"
+        mode: 0755
+    - name: YC CLI | Create profile if not exists
+      ansible.builtin.command: |
+        /opt/yc config profile create sa-profile &&
+        /opt/yc config profile activate sa-profile
+      failed_when: false  
+      args:
+        creates: "/home/{{ yc_config_user }}/.config/yandex-cloud/config.yaml"
+    - name: YC CLI | Set profile
+      ansible.builtin.shell: |
+        /opt/yc config set service-account-key /home/{{ yc_config_user }}/.config/yandex-cloud/sa.key &&
+        /opt/yc config set cloud-id  {{ yc_cloud_id }} &&
+        /opt/yc config set folder-id {{ yc_folder_id }} &&
+        /opt/yc managed-kubernetes cluster get-credentials --id {{ yc_cluster_id }} --external --force
+      failed_when: false  
+
+    - name: Docker | add GPG key
+      apt_key:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        state: present
+    - name: Docker | add docker repository to apt
+      apt_repository:
+        repo: deb https://download.docker.com/linux/ubuntu noble stable
+        state: present
+    - name: Docker | install docker
+      apt:
+        name: "{{item}}"
+        state: latest
+        update_cache: yes
+      loop:
+        - docker-ce
+        - docker-ce-cli
+        - containerd.io
+    - name: Docker | check docker is active
+      service:
+        name: docker
+        state: started
+        enabled: yes
+    - name: Docker | Ensure group "docker" exists
+      ansible.builtin.group:
+        name: docker
+        state: present
+    - name: Docker | adding ubuntu to docker group
+      user:
+        name: ubuntu
+        groups: docker
+        append: yes
+    - name: Docker | Install docker-compose
+      get_url:
+        url: https://github.com/docker/compose/releases/download/1.29.2/docker-compose-Linux-x86_64
+        dest: /usr/local/bin/docker-compose
+        mode: "u+x,g+x"
+    - name: Docker | Change file ownership, group and permissions
+      ansible.builtin.file:
+        path: /usr/local/bin/docker-compose
+        owner: ubuntu
+        group: ubuntu
+
+    - name: kubectl | Get latest kubectl version
+      uri:
+        url: https://dl.k8s.io/release/stable.txt
+        return_content: yes
+        status_code: 200, 304
+      register: version
+    - name: kubectl | Download the latest kubectl release
+      uri:
+        url: https://dl.k8s.io/release/{{ version.content }}/bin/linux/amd64/kubectl
+        dest: /home/{{ ansible_user }}
+        status_code: 200, 304
+      register: kubectl
+    - name: kubectl | Copy kubectl and change permissions
+      copy:
+        src: "{{ kubectl.path }}"
+        remote_src: yes
+        dest: /usr/local/bin/kubectl
+        owner: root
+        group: root
+        mode: "+x"
+    - name: kubectl | Check if kubectl is installed
+      shell: kubectl version --client
+      register: client
+      failed_when: client.rc > 1 
+
+    - name: Helm | Download Helm installation script
+      get_url:
+        url: https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3
+        dest: /tmp/get_helm.sh
+        mode: '0755'
+    - name: Helm | Run Helm installation script
+      command: /tmp/get_helm.sh
+      args:
+        creates: /usr/local/bin/helm
+      register: helm_install_result
+      changed_when: false
+    - name: Add a repository
+      kubernetes.core.helm_repository:
+        name: stable
+        repo_url: 
+    - name: Deploy latest version of Prometheus chart inside monitoring namespace (and create it)
+      kubernetes.core.helm:
+        name: test
+        chart_ref: stable/prometheus
+        release_namespace: monitoring
+        create_namespace: true
+
+    - name: Add a repository
+      kubernetes.core.helm_repository:
+        name: stable
+        repo_url: https://grafana-community.github.io/helm-charts
+    - name: Deploy latest version of Grafana chart using reset_then_reuse_values
+      kubernetes.core.helm:
+        name: test
+        chart_ref: stable/grafana
+        release_namespace: monitoring
+        #create_namespace: true
+        #reset_then_reuse_values: true
+        reset_values: false
+        values:
+          replicas: 2
